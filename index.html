@@ -2,8 +2,8 @@
 <html lang="uz" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maktab Boshqaruv Tizimi Pro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Maktab Boshqaruv Tizimi Ultra Responsive</title>
 
     <!-- Google Fonts & Lucide Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,14 +17,22 @@
         tailwind.config = {
             darkMode: 'class',
             theme: {
+                screens: {
+                    'xs': '375px',
+                    'sm': '640px',
+                    'md': '768px',
+                    'lg': '1024px',
+                    'xl': '1280px',
+                    '2xl': '1536px',
+                    'tv': '1920px'
+                },
                 extend: {
                     fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
                     colors: {
                         brand: {
                             50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 900: '#312e81'
                         },
-                        darkbg: '#0f172a',
-                        carddark: 'rgba(30, 41, 59, 0.7)'
+                        darkbg: '#0f172a'
                     }
                 }
             }
@@ -32,170 +40,177 @@
     </script>
 
     <style>
+        /* Clamp yordamida har qanday ekranga moslashuvchan shriftlar */
+        html {
+            font-size: clamp(14px, 1vw + 8px, 18px);
+        }
+
         /* Glassmorphism Effekti */
         .glass {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.3);
         }
         .dark .glass {
-            background: rgba(30, 41, 59, 0.7);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        /* Neon Glowing Gradientlar */
-        .glow-indigo {
-            box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.4);
-        }
-        .glow-emerald {
-            box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.4);
-        }
-        .glow-purple {
-            box-shadow: 0 0 25px -5px rgba(168, 85, 247, 0.4);
-        }
-
-        /* Animatsiyalar va Transition */
-        .nav-link {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .nav-link:hover {
-            transform: translateX(6px);
-        }
-        .card-hover {
-            transition: all 0.3s ease;
-        }
-        .card-hover:hover {
-            transform: translateY(-4px);
-        }
+        /* Neon Glow Effekti */
+        .glow-indigo { box-shadow: 0 0 20px -5px rgba(99, 102, 241, 0.3); }
+        .glow-emerald { box-shadow: 0 0 20px -5px rgba(16, 185, 129, 0.3); }
+        .glow-purple { box-shadow: 0 0 20px -5px rgba(168, 85, 247, 0.3); }
 
         /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #6366f140; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #6366f180; }
+        ::-webkit-scrollbar-thumb { background: #6366f150; border-radius: 10px; }
     </style>
 </head>
-<body class="bg-slate-50 dark:bg-darkbg text-slate-800 dark:text-slate-100 min-h-screen font-sans flex flex-col md:flex-row transition-colors duration-300 antialiased overflow-x-hidden">
+<body class="bg-slate-50 dark:bg-darkbg text-slate-800 dark:text-slate-100 min-h-screen font-sans flex flex-col md:flex-row transition-colors duration-300 antialiased overflow-x-hidden selection:bg-brand-500 selection:text-white">
 
-    <!-- CHAP MENYU (SIDEBAR) -->
-    <aside class="w-full md:w-72 glass border-r border-slate-200 dark:border-slate-800/80 flex flex-col z-20 shrink-0">
+    <!-- MOBIL QURILMALAR UCHUN YUQORI BAR (HEADER) -->
+    <header class="md:hidden glass sticky top-0 z-50 px-4 py-3 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+            <div class="p-1.5 bg-brand-600 rounded-lg text-white">
+                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+            </div>
+            <span class="font-extrabold text-base tracking-wide">MAKTAB PRO</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="toggleTheme()" class="p-2 rounded-xl glass text-slate-600 dark:text-slate-300">
+                <i data-lucide="sun" class="w-4 h-4 dark:hidden"></i>
+                <i data-lucide="moon" class="w-4 h-4 hidden dark:block"></i>
+            </button>
+            <button onclick="toggleMobileMenu()" class="p-2 rounded-xl bg-brand-600 text-white">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- SIDEBAR (PANEL) -->
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 transform -translate-x-full md:translate-x-0 transition-transform duration-300 z-40 w-72 md:w-64 lg:w-72 glass border-r border-slate-200 dark:border-slate-800/80 flex flex-col shrink-0">
         
-        <!-- BRANDING HEADER (ULTRA HEADER) -->
-        <div class="p-5 border-b border-slate-200 dark:border-slate-800/80">
-            <div class="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-tr from-brand-600 via-indigo-600 to-purple-600 text-white shadow-lg glow-indigo group">
-                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-white/10 rounded-full blur-xl group-hover:scale-150 transition-transform duration-500"></div>
+        <!-- BRANDING HEADER -->
+        <div class="p-4 border-b border-slate-200 dark:border-slate-800/80 hidden md:block">
+            <div class="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-tr from-brand-600 via-indigo-600 to-purple-600 text-white shadow-md glow-indigo">
                 <div class="flex items-center gap-3 relative z-10">
-                    <div class="p-2.5 bg-white/20 backdrop-blur-md rounded-xl border border-white/30 shadow-inner">
-                        <i data-lucide="graduation-cap" class="w-7 h-7 text-white"></i>
+                    <div class="p-2 bg-white/20 backdrop-blur-md rounded-xl border border-white/30">
+                        <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
                     </div>
                     <div>
-                        <h1 class="font-extrabold text-lg tracking-wide leading-tight">MAKTAB PRO</h1>
-                        <p class="text-xs text-indigo-100/80 font-medium">Aqlli Boshqaruv Tizimi</p>
+                        <h1 class="font-extrabold text-base tracking-wide leading-tight">MAKTAB PRO</h1>
+                        <p class="text-[10px] text-indigo-100/80 font-medium">Aqlli Boshqaruv Tizimi</p>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- NAVIGATION LINKS -->
-        <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
-            <p class="px-3 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Asosiy</p>
+        <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+            <p class="px-3 text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Asosiy</p>
             
-            <button onclick="showSection('dashboard')" class="nav-link w-full text-left py-3 px-4 rounded-xl flex items-center gap-3 font-semibold text-sm bg-brand-500/10 text-brand-600 dark:text-brand-400 dark:bg-brand-500/20 border border-brand-500/20">
-                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+            <button onclick="navClick('dashboard')" class="w-full text-left py-2.5 px-3.5 rounded-xl flex items-center gap-3 font-semibold text-xs sm:text-sm bg-brand-500/10 text-brand-600 dark:text-brand-400 dark:bg-brand-500/20 border border-brand-500/20">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
             </button>
-            <button onclick="showSection('teachers')" class="nav-link w-full text-left py-3 px-4 rounded-xl flex items-center gap-3 font-medium text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60">
-                <i data-lucide="user-check" class="w-5 h-5"></i> Oʻqituvchilar
+            <button onclick="navClick('teachers')" class="w-full text-left py-2.5 px-3.5 rounded-xl flex items-center gap-3 font-medium text-xs sm:text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60">
+                <i data-lucide="user-check" class="w-4 h-4"></i> Oʻqituvchilar
             </button>
-            <button onclick="showSection('students')" class="nav-link w-full text-left py-3 px-4 rounded-xl flex items-center gap-3 font-medium text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60">
-                <i data-lucide="users" class="w-5 h-5"></i> Oʻquvchilar
+            <button onclick="navClick('students')" class="w-full text-left py-2.5 px-3.5 rounded-xl flex items-center gap-3 font-medium text-xs sm:text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60">
+                <i data-lucide="users" class="w-4 h-4"></i> Oʻquvchilar
             </button>
-            <button onclick="showSection('attendance')" class="nav-link w-full text-left py-3 px-4 rounded-xl flex items-center gap-3 font-medium text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60">
-                <i data-lucide="calendar-check" class="w-5 h-5"></i> Davomat
+            <button onclick="navClick('attendance')" class="w-full text-left py-2.5 px-3.5 rounded-xl flex items-center gap-3 font-medium text-xs sm:text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60">
+                <i data-lucide="calendar-check" class="w-4 h-4"></i> Davomat
             </button>
-            <button onclick="showSection('journal')" class="nav-link w-full text-left py-3 px-4 rounded-xl flex items-center gap-3 font-medium text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60">
-                <i data-lucide="book-open" class="w-5 h-5"></i> Baholash Jurnali
+            <button onclick="navClick('journal')" class="w-full text-left py-2.5 px-3.5 rounded-xl flex items-center gap-3 font-medium text-xs sm:text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60">
+                <i data-lucide="book-open" class="w-4 h-4"></i> Baholash Jurnali
             </button>
-            <button onclick="showSection('schedule')" class="nav-link w-full text-left py-3 px-4 rounded-xl flex items-center gap-3 font-medium text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60">
-                <i data-lucide="clock" class="w-5 h-5"></i> Dars Jadvali
+            <button onclick="navClick('schedule')" class="w-full text-left py-2.5 px-3.5 rounded-xl flex items-center gap-3 font-medium text-xs sm:text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60">
+                <i data-lucide="clock" class="w-4 h-4"></i> Dars Jadvali
             </button>
 
-            <div class="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800/80">
-                <p class="px-3 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Sinflar</p>
+            <div class="pt-3 mt-3 border-t border-slate-200 dark:border-slate-800/80">
+                <p class="px-3 text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Sinflar</p>
                 <div id="classListMenu" class="space-y-1"></div>
             </div>
         </nav>
 
-        <!-- FOOTER TOGGLE (THEME SWITCHER) -->
-        <div class="p-4 border-t border-slate-200 dark:border-slate-800/80">
-            <button onclick="toggleTheme()" class="w-full py-2.5 px-4 rounded-xl glass flex items-center justify-between text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800/50 transition">
-                <span class="flex items-center gap-2"><i data-lucide="moon" class="w-4 h-4 text-indigo-400 dark:block hidden"></i><i data-lucide="sun" class="w-4 h-4 text-amber-500 dark:hidden"></i> Rejim</span>
-                <span class="text-xs px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Auto</span>
+        <!-- FOOTER THEME SWITCHER (DESKTOP) -->
+        <div class="p-3 border-t border-slate-200 dark:border-slate-800/80 hidden md:block">
+            <button onclick="toggleTheme()" class="w-full py-2 px-3 rounded-xl glass flex items-center justify-between text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800/50 transition">
+                <span class="flex items-center gap-2">
+                    <i data-lucide="moon" class="w-4 h-4 text-indigo-400 hidden dark:block"></i>
+                    <i data-lucide="sun" class="w-4 h-4 text-amber-500 dark:hidden"></i>
+                    Rejim
+                </span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Auto</span>
             </button>
         </div>
     </aside>
 
-    <!-- ASOSIY KONTENT SOHASI -->
-    <main class="flex-1 p-4 md:p-8 overflow-y-auto space-y-8">
+    <!-- BACKDROP (MOBIL MENYU OCHILGANDA ORQA FON NIBOʻLIB YOPILISHI UCHUN) -->
+    <div id="backdrop" onclick="toggleMobileMenu()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-30 hidden md:hidden"></div>
+
+    <!-- ASOSIY KONTENT -->
+    <main class="flex-1 w-full max-w-[1920px] mx-auto p-3 sm:p-5 md:p-8 overflow-y-auto space-y-5">
 
         <!-- TOP BAR -->
-        <header class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 glass p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+        <header class="hidden md:flex items-center justify-between gap-4 glass p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
             <div class="flex items-center gap-3">
                 <div class="p-2 bg-brand-500/10 dark:bg-brand-500/20 text-brand-600 dark:text-brand-400 rounded-xl">
-                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h2 class="font-bold text-xl text-slate-800 dark:text-white">Xush Kelibsiz!</h2>
+                    <h2 class="font-bold text-base lg:text-lg text-slate-800 dark:text-white">Xush Kelibsiz!</h2>
                     <p class="text-xs text-slate-500 dark:text-slate-400">Tizim holati barqaror va ishchi tartibda</p>
                 </div>
             </div>
-            <div class="flex items-center gap-3">
-                <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Onlayn Tizim
-                </span>
-            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Onlayn Tizim
+            </span>
         </header>
 
         <!-- 1. DASHBOARD -->
-        <section id="dashboard" class="space-y-6">
+        <section id="dashboard" class="space-y-5">
             
-            <!-- STATS CARDS -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <!-- STATS CARDS (DYNAMIC RESPONSIVE GRID) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
                 
-                <div class="card-hover glass p-6 rounded-2xl relative overflow-hidden border border-slate-200/80 dark:border-slate-800/80 glow-indigo">
+                <div class="glass p-4 sm:p-5 rounded-2xl relative overflow-hidden border border-slate-200/80 dark:border-slate-800/80 glow-indigo">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Oʻqituvchilar</p>
-                            <h3 id="statTeachers" class="text-3xl font-extrabold mt-2 text-slate-800 dark:text-white">0</h3>
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Oʻqituvchilar</p>
+                            <h3 id="statTeachers" class="text-2xl sm:text-3xl font-extrabold mt-1 text-slate-800 dark:text-white">0</h3>
                         </div>
-                        <div class="p-3 bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 rounded-2xl">
-                            <i data-lucide="user-check" class="w-7 h-7"></i>
+                        <div class="p-3 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-2xl">
+                            <i data-lucide="user-check" class="w-6 h-6"></i>
                         </div>
                     </div>
                 </div>
 
-                <div class="card-hover glass p-6 rounded-2xl relative overflow-hidden border border-slate-200/80 dark:border-slate-800/80 glow-emerald">
+                <div class="glass p-4 sm:p-5 rounded-2xl relative overflow-hidden border border-slate-200/80 dark:border-slate-800/80 glow-emerald">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Oʻquvchilar</p>
-                            <h3 id="statStudents" class="text-3xl font-extrabold mt-2 text-slate-800 dark:text-white">0</h3>
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Oʻquvchilar</p>
+                            <h3 id="statStudents" class="text-2xl sm:text-3xl font-extrabold mt-1 text-slate-800 dark:text-white">0</h3>
                         </div>
-                        <div class="p-3 bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-2xl">
-                            <i data-lucide="users" class="w-7 h-7"></i>
+                        <div class="p-3 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-2xl">
+                            <i data-lucide="users" class="w-6 h-6"></i>
                         </div>
                     </div>
                 </div>
 
-                <div class="card-hover glass p-6 rounded-2xl relative overflow-hidden border border-slate-200/80 dark:border-slate-800/80 glow-purple">
+                <div class="glass p-4 sm:p-5 rounded-2xl relative overflow-hidden border border-slate-200/80 dark:border-slate-800/80 glow-purple sm:col-span-2 lg:col-span-1">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mavjud Sinflar</p>
-                            <h3 id="statClasses" class="text-xl font-bold mt-2 text-purple-600 dark:text-purple-400 truncate max-w-[150px]">Yoʻq</h3>
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mavjud Sinflar</p>
+                            <h3 id="statClasses" class="text-lg sm:text-xl font-bold mt-1 text-purple-600 dark:text-purple-400 truncate max-w-[180px]">Yoʻq</h3>
                         </div>
-                        <div class="p-3 bg-purple-500/10 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400 rounded-2xl">
-                            <i data-lucide="school" class="w-7 h-7"></i>
+                        <div class="p-3 bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded-2xl">
+                            <i data-lucide="school" class="w-6 h-6"></i>
                         </div>
                     </div>
                 </div>
@@ -203,275 +218,311 @@
             </div>
 
             <!-- REYTING JADVALI -->
-            <div class="glass rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800/80 shadow-xl space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-                    <h3 class="text-lg font-bold flex items-center gap-2">
-                        <i data-lucide="trophy" class="w-5 h-5 text-amber-500"></i> Sinflar Reytingi Jadvali
+            <div class="glass rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-800/80 shadow-md space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                    <h3 class="text-base font-bold flex items-center gap-2">
+                        <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i> Sinflar Reytingi Jadvali
                     </h3>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+                    <table class="w-full text-left border-collapse min-w-[500px]">
                         <thead>
-                            <tr class="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                                <th class="p-3">Oʻrin</th>
-                                <th class="p-3">Sinf</th>
-                                <th class="p-3">Oʻquvchilar</th>
-                                <th class="p-3">Oʻrtacha Baho</th>
-                                <th class="p-3">Davomat</th>
-                                <th class="p-3">Holat</th>
+                            <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                                <th class="p-2.5">Oʻrin</th>
+                                <th class="p-2.5">Sinf</th>
+                                <th class="p-2.5">Oʻquvchilar</th>
+                                <th class="p-2.5">Oʻrtacha Baho</th>
+                                <th class="p-2.5">Davomat</th>
+                                <th class="p-2.5">Holat</th>
                             </tr>
                         </thead>
-                        <tbody id="ratingTableBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/50 text-sm"></tbody>
+                        <tbody id="ratingTableBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/50 text-xs sm:text-sm"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
         <!-- SINF TAFSILOTLARI SECTION -->
-        <section id="singleClassSection" class="hidden space-y-6">
-            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-                <h2 id="classTitle" class="text-2xl font-extrabold text-slate-800 dark:text-white"></h2>
+        <section id="singleClassSection" class="hidden space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h2 id="classTitle" class="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-white"></h2>
             </div>
             
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="glass p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5">
+                <div class="glass p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800/80">
                     <p class="text-xs text-slate-500 font-medium">Sinf Rahbari</p>
-                    <p id="classTeacherName" class="text-lg font-bold mt-1 text-brand-600 dark:text-brand-400">-</p>
+                    <p id="classTeacherName" class="text-base font-bold mt-1 text-brand-600 dark:text-brand-400">-</p>
                 </div>
-                <div class="glass p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80">
+                <div class="glass p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800/80">
                     <p class="text-xs text-slate-500 font-medium">Oʻquvchilar Soni</p>
-                    <p id="classStudentsCount" class="text-2xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">0 ta</p>
+                    <p id="classStudentsCount" class="text-xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">0 ta</p>
                 </div>
-                <div class="glass p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80">
+                <div class="glass p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800/80">
                     <p class="text-xs text-slate-500 font-medium">Oʻrtacha Baho</p>
-                    <p id="classAvgGrade" class="text-2xl font-bold mt-1 text-purple-600 dark:text-purple-400">0.0</p>
+                    <p id="classAvgGrade" class="text-xl font-bold mt-1 text-purple-600 dark:text-purple-400">0.0</p>
                 </div>
             </div>
 
-            <div class="glass rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800/80 space-y-3">
-                <h3 class="font-bold border-b border-slate-200 dark:border-slate-800 pb-2">📅 Dars Jadvali</h3>
-                <div id="classScheduleList" class="divide-y divide-slate-200/50 dark:divide-slate-800/50 text-sm"></div>
+            <div class="glass rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800/80 space-y-2">
+                <h3 class="font-bold text-sm border-b border-slate-200 dark:border-slate-800 pb-2">📅 Dars Jadvali</h3>
+                <div id="classScheduleList" class="divide-y divide-slate-200/50 dark:divide-slate-800/50 text-xs sm:text-sm"></div>
             </div>
 
-            <div class="glass rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-xl">
-                <div class="p-4 bg-slate-900/5 dark:bg-slate-800/50 font-bold border-b border-slate-200 dark:border-slate-800">👨‍🎓 Sinf Oʻquvchilari</div>
-                <table class="w-full text-left text-sm">
-                    <thead class="bg-slate-100/50 dark:bg-slate-800/20 text-xs font-semibold text-slate-400 uppercase">
-                        <tr>
-                            <th class="p-3">ID</th>
-                            <th class="p-3">F.I.O.</th>
-                            <th class="p-3">Telefon</th>
-                            <th class="p-3 text-center">Amal</th>
-                        </tr>
-                    </thead>
-                    <tbody id="classStudentsTable" class="divide-y divide-slate-200/50 dark:divide-slate-800/50"></tbody>
-                </table>
+            <div class="glass rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-md">
+                <div class="p-3 bg-slate-900/5 dark:bg-slate-800/50 font-bold text-sm border-b border-slate-200 dark:border-slate-800">👨‍🎓 Sinf Oʻquvchilari</div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm min-w-[400px]">
+                        <thead class="bg-slate-100/50 dark:bg-slate-800/20 text-[10px] font-semibold text-slate-400 uppercase">
+                            <tr>
+                                <th class="p-2.5">ID</th>
+                                <th class="p-2.5">F.I.O.</th>
+                                <th class="p-2.5">Telefon</th>
+                                <th class="p-2.5 text-center">Amal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="classStudentsTable" class="divide-y divide-slate-200/50 dark:divide-slate-800/50"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
         <!-- 2. O'QITUVCHILAR -->
-        <section id="teachers" class="hidden space-y-6">
-            <h2 class="text-2xl font-bold">Oʻqituvchilarni Boshqarish</h2>
+        <section id="teachers" class="hidden space-y-5">
+            <h2 class="text-xl sm:text-2xl font-bold">Oʻqituvchilarni Boshqarish</h2>
             
-            <div class="glass p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 flex flex-wrap gap-4 items-end">
-                <div class="flex-1 min-w-[180px]">
+            <div class="glass p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">F.I.O.</label>
-                    <input type="text" id="tName" placeholder="Jasur Rahimov" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="text" id="tName" placeholder="Jasur Rahimov" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
-                <div class="flex-1 min-w-[150px]">
+                <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">Dars beradigan fani</label>
-                    <input type="text" id="tSubject" placeholder="Matematika" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="text" id="tSubject" placeholder="Matematika" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
-                <div class="w-40">
+                <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">Telefon</label>
-                    <input type="tel" id="tPhone" placeholder="+998 90 123 45 67" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="tel" id="tPhone" placeholder="+998 90 123 45 67" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
-                <div class="w-36">
-                    <label class="block text-xs font-semibold text-slate-500 mb-1">Sinf rahbari?</label>
-                    <select id="tIsClassTeacher" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" onchange="toggleTeacherClassInput(this.value)">
-                        <option value="Yoʻq">Yoʻq</option>
-                        <option value="Ha">Ha</option>
-                    </select>
+                <div class="flex gap-2">
+                    <div class="flex-1">
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Sinf rahbari?</label>
+                        <select id="tIsClassTeacher" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" onchange="toggleTeacherClassInput(this.value)">
+                            <option value="Yoʻq">Yoʻq</option>
+                            <option value="Ha">Ha</option>
+                        </select>
+                    </div>
+                    <div id="tClassBox" class="w-24 hidden">
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Sinf</label>
+                        <input type="text" id="tClass" placeholder="8-G" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
                 </div>
-                <div id="tClassBox" class="w-32 hidden">
-                    <label class="block text-xs font-semibold text-slate-500 mb-1">Qaysi sinfga?</label>
-                    <input type="text" id="tClass" placeholder="8-G" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+                    <button type="button" onclick="addTeacher()" class="w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white px-5 py-2 rounded-xl font-semibold text-xs sm:text-sm shadow-md transition">Qoʻshish</button>
                 </div>
-                <button type="button" onclick="addTeacher()" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow-lg glow-indigo transition">Qoʻshish</button>
             </div>
 
-            <div class="glass rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-xl">
-                <table class="w-full text-left text-sm">
-                    <thead class="bg-slate-100/50 dark:bg-slate-800/30 text-xs font-semibold text-slate-400 uppercase">
-                        <tr>
-                            <th class="p-3">#</th>
-                            <th class="p-3">F.I.O.</th>
-                            <th class="p-3">Fani</th>
-                            <th class="p-3">Telefon</th>
-                            <th class="p-3">Sinf Rahbarligi</th>
-                            <th class="p-3 text-center">Amal</th>
-                        </tr>
-                    </thead>
-                    <tbody id="teacherTableBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/50"></tbody>
-                </table>
+            <div class="glass rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-md">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm min-w-[550px]">
+                        <thead class="bg-slate-100/50 dark:bg-slate-800/30 text-[10px] font-semibold text-slate-400 uppercase">
+                            <tr>
+                                <th class="p-2.5">#</th>
+                                <th class="p-2.5">F.I.O.</th>
+                                <th class="p-2.5">Fani</th>
+                                <th class="p-2.5">Telefon</th>
+                                <th class="p-2.5">Sinf Rahbarligi</th>
+                                <th class="p-2.5 text-center">Amal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacherTableBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/50"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
         <!-- 3. O'QUVCHILAR -->
-        <section id="students" class="hidden space-y-6">
-            <h2 class="text-2xl font-bold">Oʻquvchilar Boshqaruvi</h2>
+        <section id="students" class="hidden space-y-5">
+            <h2 class="text-xl sm:text-2xl font-bold">Oʻquvchilar Boshqaruvi</h2>
 
-            <div class="glass p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 flex flex-wrap gap-4 items-end">
-                <div class="flex-1 min-w-[200px]">
+            <div class="glass p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">F.I.O.</label>
-                    <input type="text" id="sName" placeholder="Ali Valiyev" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="text" id="sName" placeholder="Ali Valiyev" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
-                <div class="w-32">
+                <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">Sinfi</label>
-                    <input type="text" id="sClass" placeholder="8-G" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="text" id="sClass" placeholder="8-G" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
-                <div class="w-44">
+                <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">Ota-ona telefoni</label>
-                    <input type="tel" id="sPhone" placeholder="+998 90 987 65 43" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="tel" id="sPhone" placeholder="+998 90 987 65 43" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
-                <button type="button" onclick="addStudent()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow-lg glow-emerald transition">Qoʻshish</button>
+                <div class="sm:col-span-3 flex justify-end">
+                    <button type="button" onclick="addStudent()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl font-semibold text-xs sm:text-sm shadow-md transition">Qoʻshish</button>
+                </div>
             </div>
 
-            <div class="glass rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-xl">
-                <table class="w-full text-left text-sm">
-                    <thead class="bg-slate-100/50 dark:bg-slate-800/30 text-xs font-semibold text-slate-400 uppercase">
-                        <tr>
-                            <th class="p-3">ID</th>
-                            <th class="p-3">F.I.O.</th>
-                            <th class="p-3">Sinfi</th>
-                            <th class="p-3">Ota-ona Telefoni</th>
-                            <th class="p-3 text-center">Amal</th>
-                        </tr>
-                    </thead>
-                    <tbody id="studentTableBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/50"></tbody>
-                </table>
+            <div class="glass rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-md">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm min-w-[500px]">
+                        <thead class="bg-slate-100/50 dark:bg-slate-800/30 text-[10px] font-semibold text-slate-400 uppercase">
+                            <tr>
+                                <th class="p-2.5">ID</th>
+                                <th class="p-2.5">F.I.O.</th>
+                                <th class="p-2.5">Sinfi</th>
+                                <th class="p-2.5">Ota-ona Telefoni</th>
+                                <th class="p-2.5 text-center">Amal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/50"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
         <!-- 4. DAVOMAT -->
-        <section id="attendance" class="hidden space-y-6">
-            <h2 class="text-2xl font-bold">Davomat Tizimi</h2>
+        <section id="attendance" class="hidden space-y-5">
+            <h2 class="text-xl sm:text-2xl font-bold">Davomat Tizimi</h2>
 
-            <div class="glass p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 flex flex-wrap gap-4 items-end">
-                <div class="w-40">
+            <div class="glass p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">Oʻquvchi ID</label>
-                    <input type="number" id="attStudentId" placeholder="101" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="number" id="attStudentId" placeholder="101" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
-                <div class="w-48">
+                <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">Holati</label>
-                    <select id="attStatus" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <select id="attStatus" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                         <option value="Keldi">✅ Keldi</option>
                         <option value="Kelmadi">❌ Kelmadi (Sababsiz)</option>
                         <option value="Sababli">🟡 Kelmadi (Sababli)</option>
                     </select>
                 </div>
-                <button type="button" onclick="addAttendance()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow-lg glow-indigo transition">Belgilash</button>
+                <div class="sm:col-span-2 flex justify-end">
+                    <button type="button" onclick="addAttendance()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl font-semibold text-xs sm:text-sm shadow-md transition">Belgilash</button>
+                </div>
             </div>
 
-            <div class="glass rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-xl">
-                <table class="w-full text-left text-sm">
-                    <thead class="bg-slate-100/50 dark:bg-slate-800/30 text-xs font-semibold text-slate-400 uppercase">
-                        <tr>
-                            <th class="p-3">ID</th>
-                            <th class="p-3">Oʻquvchi</th>
-                            <th class="p-3">Sinf</th>
-                            <th class="p-3">Holat</th>
-                            <th class="p-3">Sana</th>
-                            <th class="p-3 text-center">Amal</th>
-                        </tr>
-                    </thead>
-                    <tbody id="attendanceTableBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/50"></tbody>
-                </table>
+            <div class="glass rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-md">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm min-w-[500px]">
+                        <thead class="bg-slate-100/50 dark:bg-slate-800/30 text-[10px] font-semibold text-slate-400 uppercase">
+                            <tr>
+                                <th class="p-2.5">ID</th>
+                                <th class="p-2.5">Oʻquvchi</th>
+                                <th class="p-2.5">Sinf</th>
+                                <th class="p-2.5">Holat</th>
+                                <th class="p-2.5">Sana</th>
+                                <th class="p-2.5 text-center">Amal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/50"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
         <!-- 5. BAHOLASH JURNALI -->
-        <section id="journal" class="hidden space-y-6">
-            <h2 class="text-2xl font-bold">Baholash Jurnali</h2>
+        <section id="journal" class="hidden space-y-5">
+            <h2 class="text-xl sm:text-2xl font-bold">Baholash Jurnali</h2>
 
-            <div class="glass p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 flex flex-wrap gap-4 items-end">
-                <div class="w-40">
+            <div class="glass p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">Oʻquvchi ID</label>
-                    <input type="number" id="jStudentId" placeholder="101" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="number" id="jStudentId" placeholder="101" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
-                <div class="flex-1 min-w-[180px]">
+                <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">Fan nomi</label>
-                    <input type="text" id="jSubject" placeholder="Matematika" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="text" id="jSubject" placeholder="Matematika" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
-                <div class="w-28">
+                <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">Baho (1-5)</label>
-                    <input type="number" id="jGrade" min="1" max="5" placeholder="5" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="number" id="jGrade" min="1" max="5" placeholder="5" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
-                <button type="button" onclick="addGrade()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow-lg glow-purple transition">Baho qoʻyish</button>
+                <div class="sm:col-span-3 flex justify-end">
+                    <button type="button" onclick="addGrade()" class="w-full sm:w-auto bg-purple-600 hover:bg-purple-700 text-white px-5 py-2 rounded-xl font-semibold text-xs sm:text-sm shadow-md transition">Baho qoʻyish</button>
+                </div>
             </div>
 
-            <div class="glass rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-xl">
-                <table class="w-full text-left text-sm">
-                    <thead class="bg-slate-100/50 dark:bg-slate-800/30 text-xs font-semibold text-slate-400 uppercase">
-                        <tr>
-                            <th class="p-3">Oʻquvchi ID</th>
-                            <th class="p-3">Sinf</th>
-                            <th class="p-3">Fan</th>
-                            <th class="p-3">Baho</th>
-                            <th class="p-3">Sana</th>
-                            <th class="p-3 text-center">Amal</th>
-                        </tr>
-                    </thead>
-                    <tbody id="journalTableBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/50"></tbody>
-                </table>
+            <div class="glass rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-md">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm min-w-[500px]">
+                        <thead class="bg-slate-100/50 dark:bg-slate-800/30 text-[10px] font-semibold text-slate-400 uppercase">
+                            <tr>
+                                <th class="p-2.5">Oʻquvchi ID</th>
+                                <th class="p-2.5">Sinf</th>
+                                <th class="p-2.5">Fan</th>
+                                <th class="p-2.5">Baho</th>
+                                <th class="p-2.5">Sana</th>
+                                <th class="p-2.5 text-center">Amal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="journalTableBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/50"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
         <!-- 6. DARS JADVALI -->
-        <section id="schedule" class="hidden space-y-6">
-            <h2 class="text-2xl font-bold">Dars Jadvali</h2>
+        <section id="schedule" class="hidden space-y-5">
+            <h2 class="text-xl sm:text-2xl font-bold">Dars Jadvali</h2>
 
-            <div class="glass p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 flex flex-wrap gap-4 items-end">
-                <div class="w-32">
+            <div class="glass p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">Sinf</label>
-                    <input type="text" id="scClass" placeholder="8-G" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="text" id="scClass" placeholder="8-G" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
-                <div class="w-40">
+                <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">Kuni</label>
-                    <input type="text" id="scDay" placeholder="Dushanba" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="text" id="scDay" placeholder="Dushanba" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
-                <div class="flex-1 min-w-[200px]">
+                <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">Darslar roʻyxati</label>
-                    <input type="text" id="scSubject" placeholder="Matematika, Fizika" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="text" id="scSubject" placeholder="Matematika, Fizika" class="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
-                <button type="button" onclick="addSchedule()" class="bg-amber-600 hover:bg-amber-700 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow-lg transition">Jadvalga qoʻshish</button>
+                <div class="sm:col-span-3 flex justify-end">
+                    <button type="button" onclick="addSchedule()" class="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white px-5 py-2 rounded-xl font-semibold text-xs sm:text-sm shadow-md transition">Jadvalga qoʻshish</button>
+                </div>
             </div>
 
-            <div class="glass rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-xl">
-                <table class="w-full text-left text-sm">
-                    <thead class="bg-slate-100/50 dark:bg-slate-800/30 text-xs font-semibold text-slate-400 uppercase">
-                        <tr>
-                            <th class="p-3">Sinf</th>
-                            <th class="p-3">Hafta Kuni</th>
-                            <th class="p-3">Darslar Roʻyxati</th>
-                            <th class="p-3 text-center">Amal</th>
-                        </tr>
-                    </thead>
-                    <tbody id="scheduleTableBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/50"></tbody>
-                </table>
+            <div class="glass rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-md">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm min-w-[450px]">
+                        <thead class="bg-slate-100/50 dark:bg-slate-800/30 text-[10px] font-semibold text-slate-400 uppercase">
+                            <tr>
+                                <th class="p-2.5">Sinf</th>
+                                <th class="p-2.5">Hafta Kuni</th>
+                                <th class="p-2.5">Darslar Roʻyxati</th>
+                                <th class="p-2.5 text-center">Amal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleTableBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/50"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
     </main>
 
-    <!-- SCRIPT TIZIMI -->
+    <!-- JS LOGIKASI -->
     <script>
-        // Lucide Ikonkalarni faollashtirish
         lucide.createIcons();
 
-        // Dark Mode Toggle
         function toggleTheme() {
             document.documentElement.classList.toggle('dark');
+        }
+
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        function navClick(sectionId) {
+            showSection(sectionId);
+            if (window.innerWidth < 768) {
+                toggleMobileMenu();
+            }
         }
 
         let db = { teachers: [], students: [], attendance: [], grades: [], schedules: [] };
@@ -524,22 +575,22 @@
 
             const classSchedules = db.schedules.filter(sc => sc.class.trim().toUpperCase() === className);
             document.getElementById('classScheduleList').innerHTML = classSchedules.length > 0
-                ? classSchedules.map(sc => `<div class="py-2.5 flex justify-between"><span class="font-bold">${sc.day}:</span> <span>${sc.subjects}</span></div>`).join('')
+                ? classSchedules.map(sc => `<div class="py-2 flex justify-between"><span><b>${sc.day}:</b></span> <span>${sc.subjects}</span></div>`).join('')
                 : '<p class="text-slate-400 py-2">Dars jadvali kiritilmagan.</p>';
 
             document.getElementById('classStudentsTable').innerHTML = classStudents.length > 0
                 ? classStudents.map(s => {
                     const originalIndex = db.students.findIndex(st => st.id === s.id);
                     return `<tr class="hover:bg-slate-100/30 dark:hover:bg-slate-800/30 transition">
-                        <td class="p-3 font-bold text-brand-500">${s.id}</td>
-                        <td class="p-3 font-medium">${s.name}</td>
-                        <td class="p-3 text-slate-500">${s.phone}</td>
-                        <td class="p-3 text-center">
-                            <button onclick="deleteStudent(${originalIndex})" class="bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white text-xs px-3 py-1 rounded-lg transition">🗑 Ochirish</button>
+                        <td class="p-2.5 font-bold text-brand-500">${s.id}</td>
+                        <td class="p-2.5 font-medium">${s.name}</td>
+                        <td class="p-2.5 text-slate-500">${s.phone}</td>
+                        <td class="p-2.5 text-center">
+                            <button onclick="deleteStudent(${originalIndex})" class="bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white text-[10px] sm:text-xs px-2.5 py-1 rounded-lg transition">🗑 Ochirish</button>
                         </td>
                     </tr>`;
                 }).join('')
-                : `<tr><td colspan="4" class="p-3 text-center text-slate-400">Oʻquvchilar yoʻq</td></tr>`;
+                : `<tr><td colspan="4" class="p-2.5 text-center text-slate-400">Oʻquvchilar yoʻq</td></tr>`;
         }
 
         function renderAll() {
@@ -555,8 +606,8 @@
             document.getElementById('statClasses').innerText = classesList.length > 0 ? classesList.join(', ') : "Yoʻq";
 
             document.getElementById('classListMenu').innerHTML = classesList.map(c => 
-                `<button onclick="showClassDetails('${c}')" class="nav-link w-full text-left py-2 px-3 hover:bg-slate-100 dark:hover:bg-slate-800/60 text-xs font-semibold rounded-xl flex items-center gap-2 text-indigo-400">🏫 ${c} sinf</button>`
-            ).join('') || `<p class="text-xs text-slate-400 px-3">Sinflar hali yoʻq</p>`;
+                `<button onclick="navClick('singleClassSection'); showClassDetails('${c}')" class="w-full text-left py-2 px-3 hover:bg-slate-100 dark:hover:bg-slate-800/60 text-xs font-semibold rounded-xl flex items-center gap-2 text-indigo-400">🏫 ${c} sinf</button>`
+            ).join('') || `<p class="text-[11px] text-slate-400 px-3">Sinflar hali yoʻq</p>`;
 
             const ratings = classesList.map(className => {
                 const classStudents = db.students.filter(s => s.class && s.class.trim().toUpperCase() === className);
@@ -576,75 +627,75 @@
             ratings.sort((a, b) => b.score - a.score);
 
             document.getElementById('ratingTableBody').innerHTML = ratings.map((r, index) => {
-                let badge = '<span class="bg-slate-500/10 text-slate-500 text-xs px-2.5 py-1 rounded-full font-bold">Oʻrta</span>';
-                if (r.score >= 80) badge = '<span class="bg-emerald-500/10 text-emerald-500 text-xs px-2.5 py-1 rounded-full font-bold">Aʻlo 🌟</span>';
-                else if (r.score >= 60) badge = '<span class="bg-brand-500/10 text-brand-500 text-xs px-2.5 py-1 rounded-full font-bold">Yaxshi 👍</span>';
+                let badge = '<span class="bg-slate-500/10 text-slate-500 text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-bold">Oʻrta</span>';
+                if (r.score >= 80) badge = '<span class="bg-emerald-500/10 text-emerald-500 text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-bold">Aʻlo 🌟</span>';
+                else if (r.score >= 60) badge = '<span class="bg-brand-500/10 text-brand-500 text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-bold">Yaxshi 👍</span>';
 
                 return `<tr class="hover:bg-slate-100/30 dark:hover:bg-slate-800/30 cursor-pointer transition" onclick="showClassDetails('${r.className}')">
-                    <td class="p-3 font-extrabold text-slate-400">#${index + 1}</td>
-                    <td class="p-3 font-bold text-brand-500">${r.className}</td>
-                    <td class="p-3">${r.count} ta</td>
-                    <td class="p-3 font-semibold text-purple-400">${r.avgGrade} / 5</td>
-                    <td class="p-3 font-semibold text-emerald-400">${r.attPercentage}%</td>
-                    <td class="p-3">${badge}</td>
+                    <td class="p-2.5 font-extrabold text-slate-400">#${index + 1}</td>
+                    <td class="p-2.5 font-bold text-brand-500">${r.className}</td>
+                    <td class="p-2.5">${r.count} ta</td>
+                    <td class="p-2.5 font-semibold text-purple-400">${r.avgGrade} / 5</td>
+                    <td class="p-2.5 font-semibold text-emerald-400">${r.attPercentage}%</td>
+                    <td class="p-2.5">${badge}</td>
                 </tr>`;
-            }).join('') || `<tr><td colspan="6" class="p-3 text-center text-slate-400">Maʻlumotlar yoʻq</td></tr>`;
+            }).join('') || `<tr><td colspan="6" class="p-2.5 text-center text-slate-400">Maʻlumotlar yoʻq</td></tr>`;
 
             document.getElementById('teacherTableBody').innerHTML = db.teachers.map((t, index) => 
                 `<tr class="hover:bg-slate-100/30 dark:hover:bg-slate-800/30 transition">
-                    <td class="p-3 font-semibold">${index + 1}</td>
-                    <td class="p-3 font-medium">${t.name}</td>
-                    <td class="p-3"><span class="bg-brand-500/10 text-brand-500 text-xs px-2.5 py-1 rounded-lg font-semibold">${t.subject}</span></td>
-                    <td class="p-3 text-slate-500">${t.phone}</td>
-                    <td class="p-3">${t.isClassTeacher === 'Ha' ? `<span class="bg-emerald-500/10 text-emerald-500 text-xs px-2.5 py-1 rounded-full font-bold">${t.class.toUpperCase()} rahbari</span>` : '<span class="text-slate-400 text-xs">Yoʻq</span>'}</td>
-                    <td class="p-3 text-center"><button onclick="deleteTeacher(${index})" class="bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white text-xs px-3 py-1 rounded-lg transition">🗑 Ochirish</button></td>
+                    <td class="p-2.5 font-semibold">${index + 1}</td>
+                    <td class="p-2.5 font-medium">${t.name}</td>
+                    <td class="p-2.5"><span class="bg-brand-500/10 text-brand-500 text-[10px] sm:text-xs px-2 py-0.5 rounded-lg font-semibold">${t.subject}</span></td>
+                    <td class="p-2.5 text-slate-500">${t.phone}</td>
+                    <td class="p-2.5">${t.isClassTeacher === 'Ha' ? `<span class="bg-emerald-500/10 text-emerald-500 text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-bold">${t.class.toUpperCase()} rahbari</span>` : '<span class="text-slate-400 text-xs">Yoʻq</span>'}</td>
+                    <td class="p-2.5 text-center"><button onclick="deleteTeacher(${index})" class="bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white text-[10px] sm:text-xs px-2.5 py-1 rounded-lg transition">🗑 Ochirish</button></td>
                 </tr>`
             ).join('');
 
             document.getElementById('studentTableBody').innerHTML = db.students.map((s, index) => 
                 `<tr class="hover:bg-slate-100/30 dark:hover:bg-slate-800/30 transition">
-                    <td class="p-3 font-bold text-brand-500">${s.id}</td>
-                    <td class="p-3 font-medium">${s.name}</td>
-                    <td class="p-3 font-semibold text-emerald-500">${s.class.toUpperCase()}</td>
-                    <td class="p-3 text-slate-500">${s.phone}</td>
-                    <td class="p-3 text-center"><button onclick="deleteStudent(${index})" class="bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white text-xs px-3 py-1 rounded-lg transition">🗑 Ochirish</button></td>
+                    <td class="p-2.5 font-bold text-brand-500">${s.id}</td>
+                    <td class="p-2.5 font-medium">${s.name}</td>
+                    <td class="p-2.5 font-semibold text-emerald-500">${s.class.toUpperCase()}</td>
+                    <td class="p-2.5 text-slate-500">${s.phone}</td>
+                    <td class="p-2.5 text-center"><button onclick="deleteStudent(${index})" class="bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white text-[10px] sm:text-xs px-2.5 py-1 rounded-lg transition">🗑 Ochirish</button></td>
                 </tr>`
             ).join('');
 
             document.getElementById('attendanceTableBody').innerHTML = db.attendance.map((a, index) => {
                 const st = db.students.find(s => String(s.id) === String(a.student_id));
-                let statusBadge = '<span class="bg-emerald-500/10 text-emerald-500 text-xs px-2.5 py-1 rounded-full font-bold">Keldi</span>';
-                if (a.status === 'Kelmadi') statusBadge = '<span class="bg-red-500/10 text-red-500 text-xs px-2.5 py-1 rounded-full font-bold">Kelmadi</span>';
-                if (a.status === 'Sababli') statusBadge = '<span class="bg-amber-500/10 text-amber-500 text-xs px-2.5 py-1 rounded-full font-bold">Sababli</span>';
+                let statusBadge = '<span class="bg-emerald-500/10 text-emerald-500 text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-bold">Keldi</span>';
+                if (a.status === 'Kelmadi') statusBadge = '<span class="bg-red-500/10 text-red-500 text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-bold">Kelmadi</span>';
+                if (a.status === 'Sababli') statusBadge = '<span class="bg-amber-500/10 text-amber-500 text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-bold">Sababli</span>';
 
                 return `<tr class="hover:bg-slate-100/30 dark:hover:bg-slate-800/30 transition">
-                    <td class="p-3 font-bold text-slate-400">${a.student_id}</td>
-                    <td class="p-3 font-medium">${st ? st.name : 'Nomaʻlum'}</td>
-                    <td class="p-3 font-semibold text-brand-500">${st ? st.class.toUpperCase() : '-'}</td>
-                    <td class="p-3">${statusBadge}</td>
-                    <td class="p-3 text-xs text-slate-400">${a.date}</td>
-                    <td class="p-3 text-center"><button onclick="deleteAttendance(${index})" class="bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white text-xs px-3 py-1 rounded-lg transition">🗑 Ochirish</button></td>
+                    <td class="p-2.5 font-bold text-slate-400">${a.student_id}</td>
+                    <td class="p-2.5 font-medium">${st ? st.name : 'Nomaʻlum'}</td>
+                    <td class="p-2.5 font-semibold text-brand-500">${st ? st.class.toUpperCase() : '-'}</td>
+                    <td class="p-2.5">${statusBadge}</td>
+                    <td class="p-2.5 text-[10px] sm:text-xs text-slate-400">${a.date}</td>
+                    <td class="p-2.5 text-center"><button onclick="deleteAttendance(${index})" class="bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white text-[10px] sm:text-xs px-2.5 py-1 rounded-lg transition">🗑 Ochirish</button></td>
                 </tr>`;
             }).join('');
 
             document.getElementById('journalTableBody').innerHTML = db.grades.map((g, index) => {
                 const st = db.students.find(s => String(s.id) === String(g.student_id));
                 return `<tr class="hover:bg-slate-100/30 dark:hover:bg-slate-800/30 transition">
-                    <td class="p-3 font-bold text-slate-400">${g.student_id}</td>
-                    <td class="p-3 font-semibold text-brand-500">${st ? st.class.toUpperCase() : '-'}</td>
-                    <td class="p-3">${g.subject}</td>
-                    <td class="p-3 font-extrabold text-purple-400">${g.grade}</td>
-                    <td class="p-3 text-xs text-slate-400">${g.date}</td>
-                    <td class="p-3 text-center"><button onclick="deleteGrade(${index})" class="bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white text-xs px-3 py-1 rounded-lg transition">🗑 Ochirish</button></td>
+                    <td class="p-2.5 font-bold text-slate-400">${g.student_id}</td>
+                    <td class="p-2.5 font-semibold text-brand-500">${st ? st.class.toUpperCase() : '-'}</td>
+                    <td class="p-2.5">${g.subject}</td>
+                    <td class="p-2.5 font-extrabold text-purple-400">${g.grade}</td>
+                    <td class="p-2.5 text-[10px] sm:text-xs text-slate-400">${g.date}</td>
+                    <td class="p-2.5 text-center"><button onclick="deleteGrade(${index})" class="bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white text-[10px] sm:text-xs px-2.5 py-1 rounded-lg transition">🗑 Ochirish</button></td>
                 </tr>`;
             }).join('');
 
             document.getElementById('scheduleTableBody').innerHTML = db.schedules.map((sc, index) => 
                 `<tr class="hover:bg-slate-100/30 dark:hover:bg-slate-800/30 transition">
-                    <td class="p-3 font-bold text-amber-500">${sc.class.toUpperCase()}</td>
-                    <td class="p-3 font-medium">${sc.day}</td>
-                    <td class="p-3">${sc.subjects}</td>
-                    <td class="p-3 text-center"><button onclick="deleteSchedule(${index})" class="bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white text-xs px-3 py-1 rounded-lg transition">🗑 Ochirish</button></td>
+                    <td class="p-2.5 font-bold text-amber-500">${sc.class.toUpperCase()}</td>
+                    <td class="p-2.5 font-medium">${sc.day}</td>
+                    <td class="p-2.5">${sc.subjects}</td>
+                    <td class="p-2.5 text-center"><button onclick="deleteSchedule(${index})" class="bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white text-[10px] sm:text-xs px-2.5 py-1 rounded-lg transition">🗑 Ochirish</button></td>
                 </tr>`
             ).join('');
 
