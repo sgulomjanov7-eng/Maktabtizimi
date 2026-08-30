@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maktab Boshqaruv Tizimi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex min-h-screen">
+
+    <!-- Chap menyu (Sidebar) -->
+    <aside class="w-64 bg-gray-900 text-white flex flex-col p-4 space-y-4">
+        <h1 class="text-xl font-bold text-blue-400 border-b border-gray-700 pb-4">Maktab Tizimi</h1>
+        <nav class="flex-1 space-y-2 overflow-y-auto">
+            <button onclick="showSection('dashboard')" class="w-full text-left py-2 px-4 hover:bg-gray-800 rounded flex items-center gap-2">📊 Boshqaruv Paneli</button>
+            <button onclick="showSection('teachers')" class="w-full text-left py-2 px-4 hover:bg-gray-800 rounded flex items-center gap-2">👨‍🏫 Oʻqituvchilar</button>
+            <button onclick="showSection('students')" class="w-full text-left py-2 px-4 hover:bg-gray-800 rounded flex items-center gap-2">👨‍🎓 Oʻquvchilar</button>
+            <button onclick="showSection('attendance')" class="w-full text-left py-2 px-4 hover:bg-gray-800 rounded flex items-center gap-2">📋 Davomat Tizimi</button>
+            <button onclick="showSection('journal')" class="w-full text-left py-2 px-4 hover:bg-gray-800 rounded flex items-center gap-2">📖 Baholash Jurnali</button>
+            <button onclick="showSection('schedule')" class="w-full text-left py-2 px-4 hover:bg-gray-800 rounded flex items-center gap-2">📅 Dars Jadvali</button>
+            
+            <div class="pt-4 border-t border-gray-700">
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 mb-2">Sinflar Boʻlimi</p>
+                <div id="classListMenu" class="space-y-1"></div>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Asosiy Kontent -->
+    <main class="flex-1 p-8 overflow-y-auto">
+
+        <!-- 1. BOSH QARUV PANELI -->
+        <section id="dashboard" class="space-y-6">
+            <h2 class="text-2xl font-bold text-gray-800">Boshqaruv Paneli va Sinflar Reytingi</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow border-l-4 border-blue-500">
+                    <h3 class="text-gray-500 text-sm font-medium">Jami Oʻqituvchilar</h3>
+                    <p id="statTeachers" class="text-4xl font-bold mt-2 text-gray-800">0</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow border-l-4 border-green-500">
+                    <h3 class="text-gray-500 text-sm font-medium">Jami Oʻquvchilar</h3>
+                    <p id="statStudents" class="text-4xl font-bold mt-2 text-gray-800">0</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow border-l-4 border-purple-500">
+                    <h3 class="text-gray-500 text-sm font-medium">Mavjud Sinflar</h3>
+                    <p id="statClasses" class="text-xl font-bold mt-2 text-purple-600">Yoʻq</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6 space-y-4 border-2 border-gray-900">
+                <h3 class="text-xl font-bold text-gray-800 border-b pb-2">🏆 Sinflar Reytingi Jadvali</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-900 text-white">
+                            <tr>
+                                <th class="p-3">Oʻrin</th>
+                                <th class="p-3">Sinf</th>
+                                <th class="p-3">Oʻquvchilar soni</th>
+                                <th class="p-3">Oʻrtacha Baho</th>
+                                <th class="p-3">Davomat Koʻrsatkichi</th>
+                                <th class="p-3">Umumiy Holat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ratingTableBody" class="divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Sinf Ma'lumotlari Bo'limi -->
+        <section id="singleClassSection" class="hidden space-y-6">
+            <h2 id="classTitle" class="text-3xl font-bold text-gray-800 border-b pb-2"></h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow border-l-4 border-blue-500">
+                    <h3 class="text-gray-500 text-sm font-medium">Sinf Rahbari</h3>
+                    <p id="classTeacherName" class="text-xl font-bold mt-2 text-gray-800">-</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow border-l-4 border-green-500">
+                    <h3 class="text-gray-500 text-sm font-medium">Oʻquvchilar Soni</h3>
+                    <p id="classStudentsCount" class="text-3xl font-bold mt-2 text-gray-800">0 ta</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow border-l-4 border-purple-500">
+                    <h3 class="text-gray-500 text-sm font-medium">Oʻrtacha Baho</h3>
+                    <p id="classAvgGrade" class="text-3xl font-bold mt-2 text-purple-600">0.0</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6 border-2 border-gray-900 space-y-3">
+                <h3 class="text-xl font-bold text-gray-800 border-b pb-2">📅 Dars Jadvali</h3>
+                <div id="classScheduleList" class="divide-y divide-gray-200"></div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow border-2 border-gray-900 overflow-hidden">
+                <div class="p-4 bg-gray-900 text-white font-bold">👨‍🎓 Sinf Oʻquvchilari Roʻyxati</div>
+                <table class="w-full text-left">
+                    <thead class="bg-gray-100 border-b">
+                        <tr>
+                            <th class="p-3">ID</th>
+                            <th class="p-3">F.I.O.</th>
+                            <th class="p-3">Ota-ona telefoni</th>
+                            <th class="p-3 text-center">Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="classStudentsTable" class="divide-y divide-gray-200"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 2. O'QITUVCHILAR BO'LIMI -->
+        <section id="teachers" class="hidden space-y-6">
+            <h2 class="text-2xl font-bold text-gray-800">Oʻqituvchilar Roʻyxati</h2>
+            
+            <div class="bg-white p-4 rounded shadow border border-gray-300 flex flex-wrap gap-4 items-end">
+                <div class="flex-1 min-w-[180px]">
+                    <label class="block text-xs text-gray-500 mb-1">F.I.O.</label>
+                    <input type="text" id="tName" placeholder="Jasur Rahimov" class="w-full border p-2 rounded">
+                </div>
+                <div class="flex-1 min-w-[150px]">
+                    <label class="block text-xs text-gray-500 mb-1">Dars beradigan fani</label>
+                    <input type="text" id="tSubject" placeholder="Matematika" class="w-full border p-2 rounded">
+                </div>
+                <div class="w-40">
+                    <label class="block text-xs text-gray-500 mb-1">Telefon raqami</label>
+                    <input type="tel" id="tPhone" placeholder="+998 90 123 45 67" class="w-full border p-2 rounded">
+                </div>
+                <div class="w-36">
+                    <label class="block text-xs text-gray-500 mb-1">Sinf rahbari?</label>
+                    <select id="tIsClassTeacher" class="w-full border p-2 rounded bg-white" onchange="toggleTeacherClassInput(this.value)">
+                        <option value="Yoʻq">Yoʻq</option>
+                        <option value="Ha">Ha</option>
+                    </select>
+                </div>
+                <div id="tClassBox" class="w-32 hidden">
+                    <label class="block text-xs text-gray-500 mb-1">Qaysi sinfga?</label>
+                    <input type="text" id="tClass" placeholder="8-G" class="w-full border p-2 rounded">
+                </div>
+                <button type="button" onclick="addTeacher()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded font-medium h-[42px]">Qoʻshish</button>
+            </div>
+
+            <div class="bg-white border-2 border-gray-900 rounded shadow overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-900 text-white">
+                        <tr>
+                            <th class="p-3">#</th>
+                            <th class="p-3">F.I.O.</th>
+                            <th class="p-3">Fani</th>
+                            <th class="p-3">Telefon</th>
+                            <th class="p-3">Sinf Rahbarligi</th>
+                            <th class="p-3 text-center">Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacherTableBody" class="divide-y divide-gray-200"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 3. O'QUVCHILAR BO'LIMI -->
+        <section id="students" class="hidden space-y-6">
+            <h2 class="text-2xl font-bold text-gray-800">Oʻquvchilar Roʻyxati</h2>
+
+            <div class="bg-white p-4 rounded shadow border border-gray-300 flex flex-wrap gap-4 items-end">
+                <div class="flex-1 min-w-[200px]">
+                    <label class="block text-xs text-gray-500 mb-1">F.I.O.</label>
+                    <input type="text" id="sName" placeholder="Ali Valiyev" class="w-full border p-2 rounded">
+                </div>
+                <div class="w-32">
+                    <label class="block text-xs text-gray-500 mb-1">Sinfi</label>
+                    <input type="text" id="sClass" placeholder="8-G" class="w-full border p-2 rounded">
+                </div>
+                <div class="w-44">
+                    <label class="block text-xs text-gray-500 mb-1">Ota-ona telefoni</label>
+                    <input type="tel" id="sPhone" placeholder="+998 90 987 65 43" class="w-full border p-2 rounded">
+                </div>
+                <button type="button" onclick="addStudent()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-medium h-[42px]">Qoʻshish</button>
+            </div>
+
+            <div class="bg-white border-2 border-gray-900 rounded shadow overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-900 text-white">
+                        <tr>
+                            <th class="p-3">ID</th>
+                            <th class="p-3">F.I.O.</th>
+                            <th class="p-3">Sinfi</th>
+                            <th class="p-3">Ota-ona Telefoni</th>
+                            <th class="p-3 text-center">Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody" class="divide-y divide-gray-200"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. DAVOMAT BO'LIMI -->
+        <section id="attendance" class="hidden space-y-6">
+            <h2 class="text-2xl font-bold text-gray-800">Davomat Tizimi (Yoʻqlama)</h2>
+
+            <div class="bg-white p-4 rounded shadow border border-gray-300 flex flex-wrap gap-4 items-end">
+                <div class="w-40">
+                    <label class="block text-xs text-gray-500 mb-1">Oʻquvchi ID</label>
+                    <input type="number" id="attStudentId" placeholder="masalan: 101" class="w-full border p-2 rounded">
+                </div>
+                <div class="w-48">
+                    <label class="block text-xs text-gray-500 mb-1">Holati</label>
+                    <select id="attStatus" class="w-full border p-2 rounded bg-white">
+                        <option value="Keldi">✅ Keldi</option>
+                        <option value="Kelmadi">❌ Kelmadi (Sababsiz)</option>
+                        <option value="Sababli">🟡 Kelmadi (Sababli)</option>
+                    </select>
+                </div>
+                <button type="button" onclick="addAttendance()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded font-medium h-[42px]">Belgilash</button>
+            </div>
+
+            <div class="bg-white border-2 border-gray-900 rounded shadow overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-900 text-white">
+                        <tr>
+                            <th class="p-3">ID</th>
+                            <th class="p-3">Oʻquvchi</th>
+                            <th class="p-3">Sinf</th>
+                            <th class="p-3">Holat</th>
+                            <th class="p-3">Sana</th>
+                            <th class="p-3 text-center">Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody" class="divide-y divide-gray-200"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 5. BAHOLASH JURNALI -->
+        <section id="journal" class="hidden space-y-6">
+            <h2 class="text-2xl font-bold text-gray-800">Baholash Jurnali</h2>
+
+            <div class="bg-white p-4 rounded shadow border border-gray-300 flex flex-wrap gap-4 items-end">
+                <div class="w-40">
+                    <label class="block text-xs text-gray-500 mb-1">Oʻquvchi ID</label>
+                    <input type="number" id="jStudentId" placeholder="masalan: 101" class="w-full border p-2 rounded">
+                </div>
+                <div class="flex-1 min-w-[180px]">
+                    <label class="block text-xs text-gray-500 mb-1">Fan nomi</label>
+                    <input type="text" id="jSubject" placeholder="Matematika" class="w-full border p-2 rounded">
+                </div>
+                <div class="w-28">
+                    <label class="block text-xs text-gray-500 mb-1">Baho (1-5)</label>
+                    <input type="number" id="jGrade" min="1" max="5" placeholder="5" class="w-full border p-2 rounded">
+                </div>
+                <button type="button" onclick="addGrade()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded font-medium h-[42px]">Baho qoʻyish</button>
+            </div>
+
+            <div class="bg-white border-2 border-gray-900 rounded shadow overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-900 text-white">
+                        <tr>
+                            <th class="p-3">Oʻquvchi ID</th>
+                            <th class="p-3">Sinf</th>
+                            <th class="p-3">Fan</th>
+                            <th class="p-3">Baho</th>
+                            <th class="p-3">Sana</th>
+                            <th class="p-3 text-center">Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="journalTableBody" class="divide-y divide-gray-200"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 6. DARS JADVALI -->
+        <section id="schedule" class="hidden space-y-6">
+            <h2 class="text-2xl font-bold text-gray-800">Dars Jadvali</h2>
+
+            <div class="bg-white p-4 rounded shadow border border-gray-300 flex flex-wrap gap-4 items-end">
+                <div class="w-32">
+                    <label class="block text-xs text-gray-500 mb-1">Sinf</label>
+                    <input type="text" id="scClass" placeholder="8-G" class="w-full border p-2 rounded">
+                </div>
+                <div class="w-40">
+                    <label class="block text-xs text-gray-500 mb-1">Kuni</label>
+                    <input type="text" id="scDay" placeholder="Dushanba" class="w-full border p-2 rounded">
+                </div>
+                <div class="flex-1 min-w-[200px]">
+                    <label class="block text-xs text-gray-500 mb-1">Darslar roʻyxati</label>
+                    <input type="text" id="scSubject" placeholder="Matematika, Fizika" class="w-full border p-2 rounded">
+                </div>
+                <button type="button" onclick="addSchedule()" class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-2 rounded font-medium h-[42px]">Jadvalga qoʻshish</button>
+            </div>
+
+            <div class="bg-white border-2 border-gray-900 rounded shadow overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-900 text-white">
+                        <tr>
+                            <th class="p-3">Sinf</th>
+                            <th class="p-3">Hafta Kuni</th>
+                            <th class="p-3">Darslar Roʻyxati</th>
+                            <th class="p-3 text-center">Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleTableBody" class="divide-y divide-gray-200"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        let db = {
+            teachers: [],
+            students: [],
+            attendance: [],
+            grades: [],
+            schedules: []
+        };
+
+        try {
+            const saved = localStorage.getItem('maktab_db');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                db = { ...db, ...parsed };
+            }
+        } catch(e) {
+            console.error("Xotira yuklanishida xatolik:", e);
+        }
+
+        function toggleTeacherClassInput(value) {
+            const box = document.getElementById('tClassBox');
+            if (value === 'Ha') {
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+                document.getElementById('tClass').value = '';
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('maktab_db', JSON.stringify(db));
+            renderAll();
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        // O'CHIRISH FUNKSIYALARI
+        function deleteTeacher(index) {
+            if (confirm("Oʻqituvchini oʻchirishni tasdiqlaysizmi?")) {
+                db.teachers.splice(index, 1);
+                saveData();
+            }
+        }
+
+        function deleteStudent(index) {
+            if (confirm("Oʻquvchini oʻchirishni tasdiqlaysizmi?")) {
+                db.students.splice(index, 1);
+                saveData();
+            }
+        }
+
+        function deleteAttendance(index) {
+            db.attendance.splice(index, 1);
+            saveData();
+        }
+
+        function deleteGrade(index) {
+            db.grades.splice(index, 1);
+            saveData();
+        }
+
+        function deleteSchedule(index) {
+            db.schedules.splice(index, 1);
+            saveData();
+        }
+
+        // ALOHIDA SINF MA'LUMOTLARINI KO'RSATISH
+        let currentOpenClass = '';
+        function showClassDetails(className) {
+            currentOpenClass = className;
+            showSection('singleClassSection');
+            document.getElementById('classTitle').innerText = `${className} Sinfi Haqida Maʻlumotlar`;
+
+            const teacher = db.teachers.find(t => t.isClassTeacher === 'Ha' && t.class.trim().toUpperCase() === className);
+            document.getElementById('classTeacherName').innerText = teacher ? teacher.name : "Tayinlanmagan";
+
+            const classStudents = db.students.filter(s => s.class.trim().toUpperCase() === className);
+            document.getElementById('classStudentsCount').innerText = `${classStudents.length} ta oʻquvchi`;
+
+            const studentIds = classStudents.map(s => String(s.id));
+            const classGrades = db.grades.filter(g => studentIds.includes(String(g.student_id)));
+            const avgGrade = classGrades.length > 0 
+                ? (classGrades.reduce((sum, g) => sum + Number(g.grade), 0) / classGrades.length).toFixed(1) 
+                : "0.0";
+            document.getElementById('classAvgGrade').innerText = `${avgGrade} / 5`;
+
+            const classSchedules = db.schedules.filter(sc => sc.class.trim().toUpperCase() === className);
+            document.getElementById('classScheduleList').innerHTML = classSchedules.length > 0
+                ? classSchedules.map(sc => `<div class="py-2 flex justify-between"><span class="font-bold text-gray-700">${sc.day}:</span> <span>${sc.subjects}</span></div>`).join('')
+                : '<p class="text-gray-400 py-2">Dars jadvali kiritilmagan.</p>';
+
+            document.getElementById('classStudentsTable').innerHTML = classStudents.length > 0
+                ? classStudents.map(s => {
+                    const originalIndex = db.students.findIndex(st => st.id === s.id);
+                    return `<tr class="hover:bg-gray-50">
+                        <td class="p-3 font-bold text-blue-600">${s.id}</td>
+                        <td class="p-3 font-medium">${s.name}</td>
+                        <td class="p-3 text-gray-600">${s.phone}</td>
+                        <td class="p-3 text-center">
+                            <button onclick="deleteStudent(${originalIndex})" class="bg-red-500 hover:bg-red-600 text-white text-xs px-2.5 py-1 rounded">🗑 Ochirish</button>
+                        </td>
+                    </tr>`;
+                }).join('')
+                : `<tr><td colspan="4" class="p-3 text-center text-gray-400">Bu sinfda oʻquvchilar yoʻq</td></tr>`;
+        }
+
+        function renderAll() {
+            document.getElementById('statTeachers').innerText = db.teachers.length;
+            document.getElementById('statStudents').innerText = db.students.length;
+            
+            const classesList = [...new Set([
+                ...db.teachers.map(t => t.class ? t.class.trim().toUpperCase() : null).filter(Boolean),
+                ...db.students.map(s => s.class ? s.class.trim().toUpperCase() : null).filter(Boolean),
+                ...db.schedules.map(sc => sc.class ? sc.class.trim().toUpperCase() : null).filter(Boolean)
+            ])];
+
+            document.getElementById('statClasses').innerText = classesList.length > 0 ? classesList.join(', ') : "Yoʻq";
+
+            document.getElementById('classListMenu').innerHTML = classesList.map(c => 
+                `<button onclick="showClassDetails('${c}')" class="w-full text-left py-1.5 px-4 hover:bg-gray-800 text-sm rounded flex items-center gap-2 text-blue-300">🏫 ${c} sinf</button>`
+            ).join('') || `<p class="text-xs text-gray-500 px-4">Sinflar hali yoʻq</p>`;
+
+            const ratings = classesList.map(className => {
+                const classStudents = db.students.filter(s => s.class && s.class.trim().toUpperCase() === className);
+                const studentIds = classStudents.map(s => String(s.id));
+
+                const classGrades = db.grades.filter(g => studentIds.includes(String(g.student_id)));
+                const avgGrade = classGrades.length > 0 
+                    ? (classGrades.reduce((sum, g) => sum + Number(g.grade), 0) / classGrades.length).toFixed(1) 
+                    : "0.0";
+
+                const classAtt = db.attendance.filter(a => studentIds.includes(String(a.student_id)));
+                const presentCount = classAtt.filter(a => a.status === 'Keldi').length;
+                const attPercentage = classAtt.length > 0 
+                    ? Math.round((presentCount / classAtt.length) * 100) 
+                    : 100;
+
+                const score = (parseFloat(avgGrade) * 20 * 0.6) + (attPercentage * 0.4);
+
+                return { className, count: classStudents.length, avgGrade, attPercentage, score };
+            });
+
+            ratings.sort((a, b) => b.score - a.score);
+
+            document.getElementById('ratingTableBody').innerHTML = ratings.map((r, index) => {
+                let badge = '<span class="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">Oʻrta</span>';
+                if (r.score >= 80) badge = '<span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded font-bold">Aʻlo 🌟</span>';
+                else if (r.score >= 60) badge = '<span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded font-bold">Yaxshi 👍</span>';
+
+                return `<tr class="hover:bg-gray-50 cursor-pointer" onclick="showClassDetails('${r.className}')">
+                    <td class="p-3 font-bold text-gray-700">#${index + 1}</td>
+                    <td class="p-3 font-bold text-blue-600">${r.className}</td>
+                    <td class="p-3">${r.count} ta</td>
+                    <td class="p-3 font-semibold text-purple-600">${r.avgGrade} / 5</td>
+                    <td class="p-3 font-semibold text-green-600">${r.attPercentage}%</td>
+                    <td class="p-3">${badge}</td>
+                </tr>`;
+            }).join('') || `<tr><td colspan="6" class="p-3 text-center text-gray-400">Maʻlumotlar yoʻq</td></tr>`;
+
+            // O'qituvchilar
+            document.getElementById('teacherTableBody').innerHTML = db.teachers.map((t, index) => 
+                `<tr class="hover:bg-gray-50">
+                    <td class="p-3 font-semibold">${index + 1}</td>
+                    <td class="p-3 font-medium">${t.name}</td>
+                    <td class="p-3"><span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded font-semibold">${t.subject}</span></td>
+                    <td class="p-3 text-gray-600">${t.phone}</td>
+                    <td class="p-3">${t.isClassTeacher === 'Ha' ? `<span class="bg-green-100 text-green-800 text-xs px-2.5 py-1 rounded-full font-bold">${t.class.toUpperCase()} sinf rahbari</span>` : '<span class="text-gray-400 text-sm">Yoʻq</span>'}</td>
+                    <td class="p-3 text-center"><button onclick="deleteTeacher(${index})" class="bg-red-500 hover:bg-red-600 text-white text-xs px-2.5 py-1 rounded">🗑 Ochirish</button></td>
+                </tr>`
+            ).join('');
+
+            // O'quvchilar
+            document.getElementById('studentTableBody').innerHTML = db.students.map((s, index) => 
+                `<tr class="hover:bg-gray-50">
+                    <td class="p-3 font-bold text-blue-600">${s.id}</td>
+                    <td class="p-3 font-medium">${s.name}</td>
+                    <td class="p-3 font-medium text-green-600">${s.class.toUpperCase()}</td>
+                    <td class="p-3 text-gray-600">${s.phone}</td>
+                    <td class="p-3 text-center"><button onclick="deleteStudent(${index})" class="bg-red-500 hover:bg-red-600 text-white text-xs px-2.5 py-1 rounded">🗑 Ochirish</button></td>
+                </tr>`
+            ).join('');
+
+            // Davomat
+            document.getElementById('attendanceTableBody').innerHTML = db.attendance.map((a, index) => {
+                const st = db.students.find(s => String(s.id) === String(a.student_id));
+                let statusBadge = '<span class="bg-green-100 text-green-800 text-xs px-2.5 py-1 rounded-full font-bold">Keldi</span>';
+                if (a.status === 'Kelmadi') statusBadge = '<span class="bg-red-100 text-red-800 text-xs px-2.5 py-1 rounded-full font-bold">Kelmadi</span>';
+                if (a.status === 'Sababli') statusBadge = '<span class="bg-yellow-100 text-yellow-800 text-xs px-2.5 py-1 rounded-full font-bold">Sababli</span>';
+
+                return `<tr class="hover:bg-gray-50">
+                    <td class="p-3 font-bold text-gray-700">${a.student_id}</td>
+                    <td class="p-3 font-medium">${st ? st.name : 'Nomaʻlum'}</td>
+                    <td class="p-3 font-medium text-blue-600">${st ? st.class.toUpperCase() : '-'}</td>
+                    <td class="p-3">${statusBadge}</td>
+                    <td class="p-3 text-sm text-gray-500">${a.date}</td>
+                    <td class="p-3 text-center"><button onclick="deleteAttendance(${index})" class="bg-red-500 hover:bg-red-600 text-white text-xs px-2.5 py-1 rounded">🗑 Ochirish</button></td>
+                </tr>`;
+            }).join('');
+
+            // Jurnal
+            document.getElementById('journalTableBody').innerHTML = db.grades.map((g, index) => {
+                const st = db.students.find(s => String(s.id) === String(g.student_id));
+                return `<tr class="hover:bg-gray-50">
+                    <td class="p-3 font-bold text-gray-700">${g.student_id}</td>
+                    <td class="p-3 font-medium text-blue-600">${st ? st.class.toUpperCase() : '-'}</td>
+                    <td class="p-3">${g.subject}</td>
+                    <td class="p-3 font-bold text-purple-600">${g.grade}</td>
+                    <td class="p-3 text-sm text-gray-500">${g.date}</td>
+                    <td class="p-3 text-center"><button onclick="deleteGrade(${index})" class="bg-red-500 hover:bg-red-600 text-white text-xs px-2.5 py-1 rounded">🗑 Ochirish</button></td>
+                </tr>`;
+            }).join('');
+
+            // Dars jadvali
+            document.getElementById('scheduleTableBody').innerHTML = db.schedules.map((sc, index) => 
+                `<tr class="hover:bg-gray-50">
+                    <td class="p-3 font-bold text-orange-600">${sc.class.toUpperCase()}</td>
+                    <td class="p-3 font-medium">${sc.day}</td>
+                    <td class="p-3">${sc.subjects}</td>
+                    <td class="p-3 text-center"><button onclick="deleteSchedule(${index})" class="bg-red-500 hover:bg-red-600 text-white text-xs px-2.5 py-1 rounded">🗑 Ochirish</button></td>
+                </tr>`
+            ).join('');
+
+            if (currentOpenClass) {
+                showClassDetails(currentOpenClass);
+            }
+        }
+
+        // QO'SHISH FUNKSIYALARI
+        function addTeacher() {
+            const name = document.getElementById('tName').value.trim();
+            const subject = document.getElementById('tSubject').value.trim();
+            const phone = document.getElementById('tPhone').value.trim();
+            const isClassTeacher = document.getElementById('tIsClassTeacher').value;
+            const tClass = document.getElementById('tClass').value.trim();
+
+            if (!name || !subject || !phone) {
+                alert("Iltimos, barcha maydonlarni to'ldiring!");
+                return;
+            }
+
+            if (isClassTeacher === 'Ha' && !tClass) {
+                alert("Iltimos, sinf nomini kiriting!");
+                return;
+            }
+
+            db.teachers.push({
+                name, subject, phone, isClassTeacher,
+                class: isClassTeacher === 'Ha' ? tClass : ''
+            });
+
+            saveData();
+            document.getElementById('tName').value = '';
+            document.getElementById('tSubject').value = '';
+            document.getElementById('tPhone').value = '';
+            document.getElementById('tClass').value = '';
+            toggleTeacherClassInput('Yoʻq');
+        }
+
+        function addStudent() {
+            const name = document.getElementById('sName').value.trim();
+            const sClass = document.getElementById('sClass').value.trim();
+            const phone = document.getElementById('sPhone').value.trim();
+
+            if (!name || !sClass || !phone) {
+                alert("Iltimos, barcha maydonlarni to'ldiring!");
+                return;
+            }
+
+            const newId = Math.floor(100 + Math.random() * 900);
+
+            db.students.push({
+                id: newId,
+                name, class: sClass, phone
+            });
+
+            saveData();
+            document.getElementById('sName').value = '';
+            document.getElementById('sClass').value = '';
+            document.getElementById('sPhone').value = '';
+        }
+
+        function addAttendance() {
+            const sId = document.getElementById('attStudentId').value.trim();
+            const status = document.getElementById('attStatus').value;
+
+            if (!sId) {
+                alert("O'quvchi ID raqamini kiriting!");
+                return;
+            }
+
+            db.attendance.push({
+                student_id: sId,
+                status,
+                date: new Date().toISOString().split('T')[0]
+            });
+
+            saveData();
+            document.getElementById('attStudentId').value = '';
+        }
+
+        function addGrade() {
+            const sId = document.getElementById('jStudentId').value.trim();
+            const subject = document.getElementById('jSubject').value.trim();
+            const grade = document.getElementById('jGrade').value.trim();
+
+            if (!sId || !subject || !grade) {
+                alert("Iltimos, barcha maydonlarni to'ldiring!");
+                return;
+            }
+
+            db.grades.push({
+                student_id: sId, subject, grade,
+                date: new Date().toISOString().split('T')[0]
+            });
+
+            saveData();
+            document.getElementById('jStudentId').value = '';
+            document.getElementById('jSubject').value = '';
+            document.getElementById('jGrade').value = '';
+        }
+
+        function addSchedule() {
+            const scClass = document.getElementById('scClass').value.trim();
+            const scDay = document.getElementById('scDay').value.trim();
+            const scSubject = document.getElementById('scSubject').value.trim();
+
+            if (!scClass || !scDay || !scSubject) {
+                alert("Iltimos, barcha maydonlarni to'ldiring!");
+                return;
+            }
+
+            db.schedules.push({
+                class: scClass, day: scDay, subjects: scSubject
+            });
+
+            saveData();
+            document.getElementById('scClass').value = '';
+            document.getElementById('scDay').value = '';
+            document.getElementById('scSubject').value = '';
+        }
+
+        renderAll();
+    </script>
+</body>
+</html>
